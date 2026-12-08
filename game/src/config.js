@@ -81,13 +81,17 @@ export const TEAMS = [
     shirt: '#dc2626',
     shirtDark: '#991b1b',
     shirtLight: '#f87171',
-    trim: '#fde047',
+    stripe: '#b91c1c',
+    collar: '#ffffff',
+    trim: '#facc15',
     shorts: '#f8fafc',
     shortsDark: '#cbd5e1',
     socks: '#dc2626',
+    sockBand: '#facc15',
     gkShirt: '#f59e0b',
     gkShirtDark: '#b45309',
     gkShorts: '#1e293b',
+    gkAccent: '#fef08a',
     numberColor: '#fef08a',
   },
   {
@@ -97,13 +101,17 @@ export const TEAMS = [
     shirt: '#16a34a',
     shirtDark: '#14532d',
     shirtLight: '#4ade80',
-    trim: '#bbf7d0',
+    stripe: '#15803d',
+    collar: '#bbf7d0',
+    trim: '#a3e635',
     shorts: '#18181b',
     shortsDark: '#09090b',
     socks: '#16a34a',
+    sockBand: '#ffffff',
     gkShirt: '#06b6d4',
     gkShirtDark: '#0e7490',
     gkShorts: '#0f172a',
+    gkAccent: '#cffafe',
     numberColor: '#ffffff',
   },
 ];
@@ -127,10 +135,11 @@ export const AWAY_SLOTS = [
 
 export const PALETTE = {
   backdrop: '#0c0918',
-  turfA: '#2a8c3c',
-  turfB: '#329e45',
-  turfApron: '#1c5e2b',
-  line: 'rgba(255, 255, 255, 0.88)',
+  turfA: '#238236',
+  turfB: '#2ea043',
+  turfApron: '#164d23',
+  turfApronDark: '#0e3618',
+  line: 'rgba(255, 255, 255, 0.92)',
   hudBg: 'rgba(12, 16, 28, 0.88)',
   hudBorder: 'rgba(255, 255, 255, 0.16)',
   gold: '#facc15',
@@ -138,14 +147,15 @@ export const PALETTE = {
   muted: '#94a3b8',
 };
 
-export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const FONT = '"Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const DISPLAY_FONT = '"Noto Sans Condensed", "Noto Sans", Impact, "Arial Black", system-ui, sans-serif';
 
 // UI hitboxes in 1280x720 view coordinates
 export const UI_BUTTONS = {
-  kickoff: { x: 495, y: 634, w: 290, h: 46 },
-  playAgain: { x: 495, y: 454, w: 290, h: 52 },
+  kickoff: { x: 480, y: 632, w: 320, h: 52 },
+  playAgain: { x: 485, y: 492, w: 310, h: 54 },
   resume: { x: 495, y: 392, w: 290, h: 48 },
   restartPaused: { x: 495, y: 452, w: 290, h: 44 },
-  mute: { x: 1172, y: 16, w: 42, h: 36 },
-  pause: { x: 1222, y: 16, w: 42, h: 36 },
+  mute: { x: 1170, y: 14, w: 44, h: 38 },
+  pause: { x: 1222, y: 14, w: 44, h: 38 },
 };

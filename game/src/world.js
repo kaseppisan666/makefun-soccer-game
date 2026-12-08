@@ -111,14 +111,52 @@ export function createWorld(random) {
       netBulgeRight: 0,
     },
     goalTimer: 0,
+    goalFlash: 0,
     lastGoal: null,
     particles: [],
+    impactRings: [],
+    possession: [50, 50],
     shake: { time: 0, intensity: 0, x: 0, y: 0 },
     crowdPhase: 0,
     crowdExcitement: 0.15,
     passTargetId: 3,
     aiPassCooldown: 0,
   };
+
+  function spawnImpactRing(x, y, z, maxRadius, color = '#fef08a') {
+    state.impactRings.push({
+      x,
+      y,
+      z,
+      radius: 4,
+      maxRadius,
+      life: 0.34,
+      maxLife: 0.34,
+      color,
+    });
+  }
+
+  function spawnSparks(x, y, z, count = 6, color = '#fef08a') {
+    for (let i = 0; i < count; i += 1) {
+      const ang = random() * Math.PI * 2;
+      const spd = 80 + random() * 140;
+      state.particles.push({
+        x,
+        y,
+        z: z + random() * 6,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd * 0.7,
+        vz: 40 + random() * 80,
+        size: 2.2 + random() * 2.2,
+        color,
+        life: 0.22 + random() * 0.16,
+        maxLife: 0.38,
+        rot: ang,
+        rotSpeed: 0,
+        kind: 'spark',
+      });
+    }
+  }
 
   function spawnParticles(x, y, z, count, colors, speedRange, upward) {
     for (let i = 0; i < count; i += 1) {
@@ -210,8 +248,11 @@ export function createWorld(random) {
     state.elapsed = 0;
     state.score = [0, 0];
     state.goalTimer = 0;
+    state.goalFlash = 0;
     state.lastGoal = null;
     state.particles.length = 0;
+    state.impactRings.length = 0;
+    state.possession = [50, 50];
     state.shake.time = 0;
     state.shake.intensity = 0;
     state.shake.x = 0;
@@ -269,7 +310,11 @@ export function createWorld(random) {
     player.kickTimer = 0.22;
     player.tackleCooldown = PHYSICS.kickCooldown;
     player.facing = Math.atan2(vy, vx);
-    spawnGrassPuff(ball.x, ball.y, 5);
+    spawnGrassPuff(ball.x, ball.y, 7);
+    if (hypot(vx, vy) > 440) {
+      spawnImpactRing(ball.x, ball.y, 6, 34, '#fef08a');
+      spawnSparks(ball.x, ball.y, 6, 6, '#fef08a');
+    }
   }
 
   function switchControlled(cycleNext) {
@@ -531,6 +576,7 @@ export function createWorld(random) {
         ball.vx -= 1.82 * vn * nx;
         ball.vy -= 1.82 * vn * ny;
         eventsRef.flags |= EVENT_POST;
+        spawnImpactRing(px, py, ball.z, 36, '#fde047');
         spawnParticles(px, py, ball.z, 10, ['#fde047', '#ffffff'], [50, 140], [60, 150]);
       }
     }
@@ -602,9 +648,9 @@ export function createWorld(random) {
     ball.spin *= Math.exp(-1.5 * dt);
 
     // Trail for fast shots
-    if (speed > 235) {
+    if (speed > 210) {
       ball.trail.push({ x: ball.x, y: ball.y, z: ball.z });
-      if (ball.trail.length > 14) ball.trail.shift();
+      if (ball.trail.length > 18) ball.trail.shift();
     } else if (ball.trail.length > 0) {
       ball.trail.shift();
     }
@@ -702,6 +748,7 @@ export function createWorld(random) {
     state.score[scoringTeam] += 1;
     state.phase = PHASE_GOAL;
     state.goalTimer = GOAL_CELEBRATION_SECONDS;
+    state.goalFlash = 1.0;
     const scorerNum = state.ball.lastTouchTeam === scoringTeam ? state.ball.lastTouchNumber : (scoringTeam === 0 ? 10 : 9);
     state.lastGoal = { team: scoringTeam, number: scorerNum };
     state.crowdExcitement = 1;
@@ -711,16 +758,34 @@ export function createWorld(random) {
     else state.ball.netBulgeLeft = 1;
 
     const palette = scoringTeam === 0
-      ? ['#ef4444', '#ffffff', '#facc15', '#fb923c']
-      : ['#22c55e', '#ffffff', '#facc15', '#4ade80'];
+      ? ['#ef4444', '#ffffff', '#facc15', '#fb923c', '#38bdf8']
+      : ['#22c55e', '#ffffff', '#facc15', '#4ade80', '#38bdf8'];
 
     const burstX = scoringTeam === 0 ? PITCH.width - 10 : 10;
+    spawnImpactRing(burstX, PITCH.height / 2, 22, 85, scoringTeam === 0 ? '#fde047' : '#4ade80');
     spawnParticles(burstX, PITCH.height / 2, 24, 65, palette, [90, 290], [160, 360]);
-    spawnParticles(PITCH.width * 0.5, PITCH.height * 0.25, 40, 35, palette, [70, 220], [140, 300]);
+    spawnParticles(PITCH.width * 0.25, PITCH.height * 0.35, 36, 35, palette, [80, 240], [150, 320]);
+    spawnParticles(PITCH.width * 0.55, PITCH.height * 0.25, 42, 42, palette, [80, 240], [150, 320]);
+    spawnParticles(PITCH.width * 0.82, PITCH.height * 0.45, 36, 35, palette, [80, 240], [150, 320]);
     eventsRef.flags |= EVENT_GOAL;
   }
 
   function updateParticlesAndEffects(dt) {
+    if (state.goalFlash > 0) {
+      state.goalFlash = Math.max(0, state.goalFlash - dt * 1.35);
+    }
+
+    for (let i = state.impactRings.length - 1; i >= 0; i -= 1) {
+      const ring = state.impactRings[i];
+      ring.life -= dt;
+      if (ring.life <= 0) {
+        state.impactRings.splice(i, 1);
+        continue;
+      }
+      const progress = 1 - ring.life / ring.maxLife;
+      ring.radius = 4 + (ring.maxRadius - 4) * progress;
+    }
+
     for (let i = state.particles.length - 1; i >= 0; i -= 1) {
       const pt = state.particles[i];
       pt.life -= dt;
@@ -731,7 +796,8 @@ export function createWorld(random) {
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
       pt.z += pt.vz * dt;
-      pt.vz -= (pt.kind === 'confetti' ? 280 : 380) * dt;
+      const grav = pt.kind === 'confetti' ? 280 : pt.kind === 'spark' ? 180 : 380;
+      pt.vz -= grav * dt;
       pt.vx *= Math.exp(-1.1 * dt);
       pt.vy *= Math.exp(-1.1 * dt);
       pt.rot += pt.rotSpeed * dt;
@@ -741,6 +807,19 @@ export function createWorld(random) {
         pt.vx *= 0.6;
         pt.vy *= 0.6;
       }
+    }
+
+    if (state.phase === PHASE_PLAY) {
+      const ball = state.ball;
+      const targetHome = ball.ownerId !== -1
+        ? (state.players[ball.ownerId].team === 0 ? 68 : 32)
+        : (ball.lastTouchTeam === 0 ? 58 : 42);
+      state.possession[0] = clamp(
+        state.possession[0] + (targetHome - state.possession[0]) * Math.min(1, dt * 0.35),
+        25,
+        75,
+      );
+      state.possession[1] = 100 - state.possession[0];
     }
 
     if (state.shake.time > 0) {
@@ -886,5 +965,6 @@ export function createWorld(random) {
     step,
     spawnParticles,
     spawnGrassPuff,
+    spawnImpactRing,
   };
 }
