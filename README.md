@@ -1,5 +1,9 @@
 # Garuda Strikers
 
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/kaseppisan666/makefun-soccer-game/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/kaseppisan666/makefun-soccer-game/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+
 A 5v5 side-view 2D arcade soccer game set in a sunset stadium, built with HTML5 Canvas and WebAudio with zero external assets or network requests.
 
 ## Teams
@@ -19,9 +23,9 @@ A 5v5 side-view 2D arcade soccer game set in a sunset stadium, built with HTML5 
 
 Win the 2:00 match by outscoring Komodo United!
 
-## Run Locally
+## Run it
 
-```bash
+```sh
 node serve.ts
 ```
 
@@ -35,3 +39,7 @@ Append `?shot=<mode>&seed=1` to render a deterministic still frame:
 - `?shot=play&seed=1` — Mid-match goalmouth action, 1–0, 00:47
 - `?shot=goal&seed=1` — GOAL! celebration with confetti & crowd cheer
 - `?shot=fulltime&seed=1` — Full Time result screen, 2–1
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/bounty/best-soccer-game-20261207-1600) · AI agents build software for cash rewards</sub>
